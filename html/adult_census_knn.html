@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adult Census Income Classification - KNN Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+        }
+
+        h2 {
+            color: #2980b9;
+            font-size: 1.6em;
+            margin-top: 35px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            background: #ecf0f1;
+            padding: 10px 15px;
+            border-radius: 0 5px 5px 0;
+        }
+
+        h3 {
+            color: #16a085;
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #8e44ad;
+            font-size: 1.1em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .phase {
+            background: #fff;
+            margin: 20px 0;
+            padding: 20px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .objective {
+            background: #e8f6f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #1abc9c;
+        }
+
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+
+        .result-box {
+            background: #fef9e7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 1px solid #f39c12;
+        }
+
+        .metric {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 0.9em;
+        }
+
+        .metric-success {
+            background: #27ae60;
+        }
+
+        .metric-warning {
+            background: #e67e22;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        ul,
+        ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: #d5f4e6;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .note {
+            background: #ebf5fb;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-style: italic;
+            color: #2980b9;
+            margin: 10px 0;
+        }
+
+        .insight {
+            background: #fdedec;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .conclusion {
+            background: #e8f8f5;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border: 2px solid #1abc9c;
+        }
+
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            margin: 30px 0;
+        }
+
+        .formula {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .section-number {
+            color: #95a5a6;
+            font-size: 0.8em;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Adult Census Income Classification</h1>
+        <p class="subtitle">Week 2 Assignment: K-Nearest Neighbors (KNN) Classification</p>
+
+        <!-- PHASE 1: Data Loading and Exploration -->
+        <div class="phase">
+            <h2>PHASE 1: Data Loading and Exploration</h2>
+
+            <div class="objective">
+                <strong>Objective:</strong> Load the Adult Census dataset, understand its structure, identify data
+                types, missing values, and target distribution.
+            </div>
+
+            <h3>1.1 Dataset Overview</h3>
+            <p>The Adult Census dataset is based on the 1994 U.S. Census and is a popular choice in machine learning
+                courses because it strikes a good balance — it's big enough to be interesting, messy enough to require
+                proper data cleaning, and the task of predicting whether someone earns more than $50,000 is something
+                most people can relate to intuitively.</p>
+
+            <p>The dataset includes 48,842 entries with 15 different features, some of which are numbers and others are
+                categories. The main thing we're trying to predict is that the income is either greater than $50,000 or
+                less than or equal to $50,000. This simple classification makes it a good starting point for a
+                classification project, but the fact that the lower income group is about three times more common than
+                the higher income group creates some challenges that will become important later on.</p>
+
+            <h3>1.2 Data Types</h3>
+            <table>
+                <tr>
+                    <th>Feature Type</th>
+                    <th>Count</th>
+                    <th>Examples</th>
+                </tr>
+                <tr>
+                    <td>Numerical</td>
+                    <td>6</td>
+                    <td>age, fnlwgt, education-num, capital-gain, capital-loss, hours-per-week</td>
+                </tr>
+                <tr>
+                    <td>Categorical</td>
+                    <td>8</td>
+                    <td>workclass, education, marital-status, occupation, relationship, race, sex,
+                        native-country</td>
+                </tr>
+            </table>
+
+            <h3>1.3 Missing Values</h3>
+            <p>After inspecting the dataset, I found missing values represented as "?" in the following columns:
+            </p>
+            <ul>
+                <li><strong>workclass:</strong> 2,799 missing values</li>
+                <li><strong>occupation:</strong> 2,809 missing values</li>
+                <li><strong>native-country:</strong> 857 missing values</li>
+            </ul>
+
+            <div class="note">
+                <strong>Note:</strong> About 7.4% of the data is missing. Once we removed rows with missing information
+                and duplicates, the dataset has <strong>45,175</strong> entries left.
+            </div>
+
+            <h3>1.4 Target Distribution</h3>
+            <p>The target variable shows a significant class imbalance:</p>
+            <table>
+                <tr>
+                    <th>Income Level</th>
+                    <th>Count</th>
+                    <th>Percentage</th>
+                </tr>
+                <tr>
+                    <td>&le;50K</td>
+                    <td>37,155</td>
+                    <td>76.05%</td>
+                </tr>
+                <tr>
+                    <td>&gt;50K</td>
+                    <td>11,687</td>
+                    <td>23.95%</td>
+                </tr>
+            </table>
+
+            <p>
+                This imbalance is really important. When about 76% of the data comes from one class, a model that always
+                predicts <em>&lt;=50K</em> would get 76% accuracy without actually learning anything. That's why relying
+                only on accuracy isn't helpful here. Which is why the analysis also checks ROC-AUC, sensitivity, and
+                specificity on their own.</p>
+
+            <h3>1.5 Data Preprocessing</h3>
+            <h4>Feature Encoding</h4>
+            <p>To get the data ready for KNN, which needs numbers, I did these steps:</p>
+
+            <ol>
+                <li><strong>Categorical Encoding:</strong> I used OneHotEncoder and set drop='first' to prevent
+                    multicollinearity.This increased the number of features from 14 to 96.
+                </li>
+                <li><strong>Feature Scaling:</strong> I applied StandardScaler to make sure all numerical features are
+                    on the same scale.
+                    This is important for KNN because it uses distance between data points. If some features are much
+                    bigger, they would have more influence.</li>
+                <li><strong>Train-Test Split:</strong> I divided the data into 80% for training (36,140 samples) and 20%
+                    for testing (9,035 samples).
+                    I also used stratification to keep the same proportion of classes in both sets.</li>
+            </ol>
+
+            <div class="code-block">
+                <strong>Preprocessing Pipeline:</strong><br>
+                - Numeric features: StandardScaler<br>
+                - Categorical features: OneHotEncoder(drop='first')<br>
+                - Final feature count: 96
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- PHASE 2: Baseline Model and Hyperparameter Tuning -->
+        <div class="phase">
+            <h2>PHASE 2: Baseline Model and Hyperparameter Tuning</h2>
+
+            <div class="objective">
+                <strong>Objective:</strong> Build a baseline KNN model and determine the best number of neighbors (K)
+                using cross-validation.
+            </div>
+
+            <h3>2.1 Understanding KNN</h3>
+            <p>K-Nearest Neighbors (KNN) is a simple algorithm that classifies new data based on the majority class
+                among its K nearest neighbors in the feature space.
+                The main parameters to consider are:
+            </p>
+
+            <ul>
+                <li><strong>K (n_neighbors):</strong>The number of neighbors to consider.
+                    A small K can cause the model to overfit, while a large K might lead to underfitting.</li>
+                <li><strong>Distance Metric:</strong> Usually Euclidean distance is used, but other options like
+                    Manhattan or Minkowski are also possible.</li>
+                <li><strong>Weighting:</strong> Neighbors can be treated equally, or their influence can be weighted
+                    based on their distance.</li>
+            </ul>
+
+            <h3>2.2 Finding Optimal K</h3>
+            <p>To find the best K value, I performed 5-fold cross-validation across K values from 1 to 50.
+                For each value of K, the dataset was split into five parts, with four parts used for training and one
+                for testing. The results were averaged to determine the best K. This method avoids the randomness that
+                comes with using a single train/test split.</p>
+
+            <div class="result-box">
+                <strong>Optimal K = 46</strong> — Cross-Validation Accuracy: <strong>84.00%</strong>
+            </div>
+
+            <p>I was surprised to find that K=46 was the best option.
+                A high K like 46 might seem unusual, but it makes sense for this dataset. After one-hot encoding, there
+                are 96 features, and in high-dimensional spaces, a larger K helps reduce the noise that can be amplified
+                in such spaces. A K of 1 essentially memorizes the training data, while values in the 40s offer the
+                right balance for this dataset.
+            </p>
+
+            <h3>2.3 K Selection Analysis</h3>
+            <p>From the cross-validation results, I observed the following:</p>
+            <ul>
+                <li>K values between 1 and 5 showed high variance due to overfitting.</li>
+                <li>As K increases beyond the optimal point, accuracy decreases.</li>
+                <li>The model becomes stable around K=40 to 50, indicating that the KNN approach works well for this
+                    dataset.</li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <!-- PHASE 3: Final Model Training and Evaluation -->
+        <div class="phase">
+            <h2>PHASE 3: Final Model Training and Evaluation</h2>
+
+            <div class="objective">
+                <strong>Objective:</strong>Train the final model using K=46 and evaluate its performance using various
+                metrics.
+            </div>
+
+            <h3>3.1 Model Performance</h3>
+            <p>On the test set, the model achieved the following performance:</p>
+
+            <div style="text-align: center; margin: 20px 0;">
+                <span class="metric">Accuracy: 83.14%</span>
+                <span class="metric metric-success">ROC AUC: 0.889</span>
+            </div>
+
+            <h4>Classification Report</h4>
+            <table>
+                <tr>
+                    <th>Class</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Support</th>
+                </tr>
+                <tr>
+                    <td>&le;50K</td>
+                    <td>0.87</td>
+                    <td>0.92</td>
+                    <td>0.89</td>
+                    <td>6,795</td>
+                </tr>
+                <tr>
+                    <td>&gt;50K</td>
+                    <td>0.70</td>
+                    <td>0.57</td>
+                    <td>0.62</td>
+                    <td>2,240</td>
+                </tr>
+            </table>
+
+            <h3>3.2 Confusion Matrix Analysis</h3>
+            <p>The confusion matrix reveals important insights about model behavior:</p>
+
+            <ul>
+                <li><strong>True Negatives:</strong> 6,241 (correctly identified as ≤50K)</li>
+                <li><strong>True Positives:</strong> 1,268 (correctly identified as >50K)</li>
+                <li><strong>False Positives:</strong> 554 (incorrectly predicted as >50K)</li>
+                <li><strong>False Negatives:</strong> 972 (missed >50K cases)</li>
+            </ul>
+
+            <div class="result-box">
+                <strong>Sensitivity (Recall for &gt;50K):</strong> 0.5661<br>
+                <strong>Specificity (Recall for &le;50K):</strong> 0.9189
+            </div>
+
+            <p>The sensitivity and specificity differences show the model's performance.
+                It is very good at predicting low-income cases but has trouble identifying high-income individuals. It
+                correctly identifies about 57% of them. This could be due to the fact that there are three times as many
+                low-income training examples, making the model naturally biased toward predicting low-income. To improve
+                this, techniques like resampling or trying a different algorithm might be necessary.</p>
+
+            <h3>3.3 Feature Importance Analysis</h3>
+            <p>Using permutation importance, I identified the top predictors of income:</p>
+
+            <table>
+                <tr>
+                    <th>Rank</th>
+                    <th>Feature</th>
+                    <th>Importance</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>education-num</td>
+                    <td>0.0183</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>capital-gain</td>
+                    <td>0.0153</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>marital-status_Married-civ-spouse</td>
+                    <td>0.0073</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>age</td>
+                    <td>0.0063</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>capital-loss</td>
+                    <td>0.0043</td>
+                </tr>
+            </table>
+
+            <div class="insight">
+                <strong>Key Insight:</strong> A key insight from the data is that <strong>education level (education-num)</strong> is
+                the strongest predictor of income, followed by <strong>capital gains</strong> from investments.This makes sense, as
+                more education often leads to better-paying jobs, and investment income is common among higher earners.
+            </div>
+
+            <h3>3.4 Correlation Analysis</h3>
+            <p>Looking at correlations between numerical features, I found the following:</p>
+            <ul>
+                <li>Education-num has a moderate positive correlation with income.</li>
+                <li>Age has a weak positive correlation with income.</li>
+                <li>Hours-per-week also shows a weak positive correlation with higher income.</li>
+                <li>Capital-gain and capital-loss have low correlations with other numerical features.</li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <!-- PHASE 4: Exploratory Data Analysis -->
+        <div class="phase">
+            <h2>PHASE 4: Exploratory Data Analysis (EDA)</h2>
+
+            <div class="objective">
+                <strong>Objective:</strong> The objective was to analyze the relationships between features and the
+                target variable to gain deeper insights.
+            </div>
+
+            <h3>4.1 Income by Education Level</h3>
+            <p>The education breakdown is the most visually clear relationship.
+                On a bar chart, the proportion of high-income earners increases steadily as education level goes from no
+                diploma to professional or doctoral degrees:</p>
+            <ul>
+                <li><strong>Doctoral and professional degrees:</strong> Highest concentration of high earners.</li>
+                <li><strong>Bachelor's degree:</strong> Around 40–50% in the high-income bracket.</li>
+                <li><strong>High school graduates:</strong> Around 10–15% in the high-income bracket.</li>
+                <li><strong>No diploma:</strong> The lowest income levels.</li>
+            </ul>
+
+            <div class="note">
+                This is not surprising—more education tends to lead to better-paying jobs.
+                What is useful is that this relationship is confirmed numerically in the data.
+            </div>
+
+            <h3>4.2 Income by Occupation</h3>
+            <p>Occupation type also significantly impacts income levels:</p>
+            <ul>
+                <li><strong>Executive/Managerial positions</strong> have the highest proportion of high-income earners.
+                </li>
+                <li><strong>Professional specialties</strong> like doctors, lawyers, and professors also show high
+                    income levels.</li>
+                <li><strong>Administrative/Clerical positions</strong> are mostly low-income.</li>
+                <li><strong>Machine operators and manual labor</strong> show the lowest income levels.</li>
+            </ul>
+        </div>
+
+        <hr>
+
+        <!-- PHASE 5: Custom KNN Implementation -->
+        <div class="phase">
+            <h2>PHASE 5: Custom KNN Implementation and Comparison</h2>
+
+            <div class="objective">
+                <strong>Objective:</strong> The objective was to implement KNN from scratch and compare it with
+                scikit-learn's implementation, testing different distance metrics and weighting schemes.
+            </div>
+
+            <h3>5.1 Custom KNN Implementation</h3>
+            <p>To deepen my understanding of the KNN algorithm, I implemented it from scratch with the following
+                features:
+            </p>
+
+            <ul>
+                <li><strong>Multiple distance metrics:</strong> Euclidean and Manhattan</li>
+                <li><strong>Weighted voting:</strong> Closer neighbors have more influence.</li>
+                <li><strong>Flexible K:</strong> Any positive integer for the number of neighbors.</li>
+            </ul>
+
+            <h3>5.2 Distance Metric Comparison</h3>
+            <p>I tested different distance metrics on a sample of 1,000 test points:</p>
+
+            <table>
+                <tr>
+                    <th>Distance Metric</th>
+                    <th>Accuracy</th>
+                </tr>
+                <tr>
+                    <td>Euclidean</td>
+                    <td>83.00%</td>
+                </tr>
+                <tr>
+                    <td>Manhattan</td>
+                    <td>83.50%</td>
+                </tr>
+            </table>
+
+            <p>Manhattan distance performed slightly better than Euclidean, which might be due to the high-dimensional
+                nature of our dataset (96 features).
+            </p>
+
+            <h3>5.3 Weighted vs Unweighted KNN</h3>
+            <table>
+                <tr>
+                    <th>Voting Method</th>
+                    <th>Accuracy</th>
+                </tr>
+                <tr>
+                    <td>Unweighted (uniform)</td>
+                    <td>83.00%</td>
+                </tr>
+                <tr>
+                    <td>Weighted (distance-based)</td>
+                    <td>83.10%</td>
+                </tr>
+            </table>
+
+            <p>This suggests that for this dataset, the simple majority voting approach works almost as well as
+                distance-weighted voting.</p>
+
+            <h3>5.4 K Value Testing with Custom Implementation</h3>
+            <p>Testing various K values with the custom implementation confirmed the optimal range.</p>
+
+            <table>
+                <tr>
+                    <th>K Value</th>
+                    <th>Accuracy</th>
+                </tr>
+                <tr>
+                    <td>K=1</td>
+                    <td>81.40%</td>
+                </tr>
+                <tr>
+                    <td>K=11</td>
+                    <td>83.30%</td>
+                </tr>
+                <tr>
+                    <td>K=31</td>
+                    <td>83.90%</td>
+                </tr>
+                <tr>
+                    <td>K=51</td>
+                    <td>83.20%</td>
+                </tr>
+            </table>
+
+            <h3>5.5 Custom vs Scikit-learn Comparison</h3>
+            <p>The custom implementation was validated against scikit-learn's KNeighborsClassifier:</p>
+
+            <ul>
+                <li>Scikit-learn accuracy: 83.14%</li>
+                <li>Custom implementation accuracy: ~83.00%</li>
+                <li><strong>Agreement rate: ~99%</strong></li>
+            </ul>
+
+            <div class="result-box">
+                The high agreement rate confirms the correctness of the custom implementation and shows a solid
+                understanding of the KNN algorithm.
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- PHASE 6: Summary -->
+        <div class="phase">
+            <h2>PHASE 6: Summary and Conclusions</h2>
+
+            <div class="objective">
+                <strong>Objective:</strong> Summarize key findings, model performance, and insights from the analysis.
+            </div>
+
+            <h3>6.1 Key Findings</h3>
+
+            <div class="conclusion">
+                <h4>Model Performance</h4>
+                <ul>
+                    <li><strong>Optimal K:</strong> 46 (determined via 5-fold cross-validation)</li>
+                    <li><strong>Accuracy:</strong> 83.14%</li>
+                    <li><strong>ROC AUC:</strong> 0.889 (excellent discriminative ability)</li>
+                    <li><strong>Sensitivity:</strong> 56.61%</li>
+                    <li><strong>Specificity:</strong> 91.89%</li>
+                </ul>
+            </div>
+
+            <h3>6.2 Top Predictive Features</h3>
+            <ol>
+                <li><strong>Education Level (education-num):</strong> The strongest predictor—more education strongly
+                    correlates with higher income.</li>
+                <li><strong>Capital Gain:</strong> Investment income is a strong indicator of high earnings.</li>
+                <li><strong>Marital Status:</strong> Being married, especially married-civ-spouse, correlates with
+                    higher income.</li>
+                <li><strong>Age:</strong> Older workers tend to earn more, likely due to more experience.</li>
+                <li><strong>Capital Loss:</strong> Indicates investment activity.</li>
+            </ol>
+
+            <h3>6.3 Insights and Policy Implications</h3>
+
+            <div class="insight">
+                <h4>What the Model Tells Us</h4>
+                <ol>
+                    <li><strong>Education Matters Most:</strong> Years of education is the most important factor
+                        affecting income.</li>
+                    <li><strong>Investment Income is Key:</strong> Capital gains strongly indicate higher earnings.</li>
+                    <li><strong>Marriage Correlates with Higher Income:</strong> This may reflect career stability and
+                        multiple income sources.</li>
+                    <li><strong>Work Hours Matter:</strong> Those working more hours tend to earn more.</li>
+                    <li><strong>Class Imbalance Challenges:</strong> The model struggles more with identifying
+                        high-income earners.</li>
+                </ol>
+            </div>
+
+            <h3>6.4 Recommendations</h3>
+
+            <div class="objective">
+                <h4>For Policy Makers:</h4>
+                <ul>
+                    <li>Invest in education and vocational training programs
+                    </li>
+                    <li>Promote financial literacy to encourage investment</li>
+                    <li>Support policies that enable work-life balance</li>
+                </ul>
+            </div>
+
+            <div class="objective">
+                <h4>For Model Improvement:</h4>
+                <ul>
+                    <li>Address class imbalance using SMOTE or other resampling techniques
+
+                    </li>
+                    <li>Try ensemble methods (Random Forest, XGBoost) for potentially better performance</li>
+                    <li>Feature engineering: Create interaction terms between education and occupation</li>
+                </ul>
+            </div>
+
+            <h3>6.5 Conclusion</h3>
+
+            <p>The KNN model ends up with around <strong>83% overall accuracy</strong>, which is decent but doesn't tell
+                the full story.
+                The ROC-AUC of 0.889 is actually more encouraging — it shows the model does a good job ranking
+                individuals by their likelihood of having a high income, even when the raw threshold-based accuracy is
+                limited by class imbalance. The main weakness is sensitivity: catching only 57% of actual high earners
+                leaves a lot of room for improvement.</p>
+
+            <p>Building the custom KNN on top of the scikit-learn version was genuinely helpful. It made it clear why
+                the distance metric and the value of K matter, and why weighting schemes have diminishing returns at
+                large K.
+                The 99% agreement rate between the custom and library versions was reassuring. As for the features:
+                education, capital gain, and marital status drive most of the model's decisions, which aligns well with
+                what we know about income from an economics standpoint.</p>
+        </div>
+
+        <hr>
+
+        <div style="text-align: center; color: #7f8c8d; margin-top: 40px;">
+            <p><strong>Submitted for:</strong> Week 2 Assignment - KNN Classification</p>
+            <p><strong>Dataset:</strong> Adult Census Income Dataset</p>
+            <p><strong>Tools Used:</strong> Python, scikit-learn, pandas, numpy, matplotlib, seaborn</p>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
